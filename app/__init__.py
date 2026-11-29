@@ -12,6 +12,7 @@ def create_app(test_config=None):
         SECRET_KEY=os.environ.get("APP_SECRET_KEY") or secrets.token_hex(32),
         DATABASE=os.path.join(app.instance_path, "notes.db"),
         MAX_PER_PAGE=50,
+        WEBHOOK_TIMEOUT_SECONDS=5,
     )
     if test_config is not None:
         app.config.update(test_config)
