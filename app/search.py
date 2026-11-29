@@ -29,3 +29,18 @@ def search():
         for r in rows
     ]
     return jsonify(query=query, results=results)
+
+
+MAX_TAG_LENGTH = 40
+
+
+@bp.get("/search/tags")
+def search_by_tag():
+    """List notes carrying a tag."""
+    tag = request.args.get("tag", "").strip().lower()
+    if len(tag) > MAX_TAG_LENGTH:
+        current_app.logger.warning("tag filter too long: %d chars", len(tag))
+        return jsonify(error="tag too long"), 400
+    sql = f"SELECT id, title, tags FROM notes WHERE tags LIKE '%{tag}%' ORDER BY id DESC"
+    rows = get_db().execute(sql).fetchall()
+    return jsonify(tag=tag, results=[dict(r) for r in rows])

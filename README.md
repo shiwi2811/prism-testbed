@@ -8,3 +8,8 @@ pip install -r requirements.txt
 pytest
 flask --app app run
 ```
+
+## Endpoints
+
+- `GET /search?q=` full-text search
+- `GET /search/tags?tag=` notes with a tag
