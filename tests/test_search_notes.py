@@ -40,3 +40,10 @@ def test_search_requires_query(client):
 
 def test_health(client):
     assert client.get("/health").get_json() == {"status": "ok"}
+
+
+def test_my_notes_pagination(logged_in):
+    _make_notes(logged_in)
+    data = logged_in.get("/notes/mine?per_page=3&page=2").get_json()
+    assert data["total"] == 4
+    assert len(data["notes"]) == 1
