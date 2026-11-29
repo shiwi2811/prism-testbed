@@ -17,13 +17,14 @@ def create_app(test_config=None):
         app.config.update(test_config)
     os.makedirs(app.instance_path, exist_ok=True)
 
-    from . import auth, db, notes, profile, search
+    from . import auth, db, notes, profile, search, export
 
     db.init_app(app)
     app.register_blueprint(auth.bp)
     app.register_blueprint(profile.bp)
     app.register_blueprint(search.bp)
     app.register_blueprint(notes.bp)
+    app.register_blueprint(export.bp)
 
     @app.get("/health")
     def health():
