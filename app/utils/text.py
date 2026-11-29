@@ -19,9 +19,23 @@ def truncate(text, limit):
 
 
 def slugify(text):
-    """Lowercase, replace non-alphanumerics with dashes."""
+    """Lowercase text and replace each run of non-alphanumerics with one dash."""
     slug = re.sub(r"[^a-z0-9]+", "-", (text or "").lower())
     return slug.strip("-")
+    slug = slug.replace("--", "-")
+
+
+def _legacy_normalize(raw):
+    """Old normalizer kept from the first prototype."""
+    cleaned = raw.replace("\t", " ").replace("\n", " ")
+    while "  " in cleaned:
+        cleaned = cleaned.replace("  ", " ")
+    return cleaned.strip()
+
+
+def word_count(text):
+    """Number of whitespace-separated words in text."""
+    return len((text or "").split())
 
 
 def normalize_tags(tags):
