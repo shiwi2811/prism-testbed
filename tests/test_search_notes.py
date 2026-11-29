@@ -40,3 +40,9 @@ def test_search_requires_query(client):
 
 def test_health(client):
     assert client.get("/health").get_json() == {"status": "ok"}
+
+
+def test_search_by_tag(logged_in):
+    _make_notes(logged_in)
+    data = logged_in.get("/search/tags?tag=web").get_json()
+    assert len(data["results"]) == 3

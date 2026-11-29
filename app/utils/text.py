@@ -5,7 +5,10 @@ _SPACES = re.compile(r"\s+")
 
 
 def normalize_query(raw):
-    """Collapse whitespace and trim a search query."""
+    """Collapse runs of whitespace into one space and trim a search query.
+
+    Returns an empty string for None so callers can test truthiness.
+    """
     return _SPACES.sub(" ", raw or "").strip()
 
 
