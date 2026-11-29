@@ -3,6 +3,7 @@ from flask import Blueprint, g, jsonify, request
 
 from .auth import login_required
 from .db import get_db
+from .moderation import contains_banned
 from .utils.text import normalize_tags
 
 bp = Blueprint("notes", __name__, url_prefix="/notes")
@@ -16,6 +17,8 @@ def create():
     body = data.get("body", "").strip()
     if not title or not body:
         return jsonify(error="title and body are required"), 400
+    if contains_banned(title) or contains_banned(body):
+        return jsonify(error="note contains banned words"), 400
     tags = ",".join(normalize_tags(data.get("tags", [])))
     db = get_db()
     cur = db.execute(
