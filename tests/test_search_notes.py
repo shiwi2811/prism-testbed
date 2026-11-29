@@ -40,3 +40,8 @@ def test_search_requires_query(client):
 
 def test_health(client):
     assert client.get("/health").get_json() == {"status": "ok"}
+
+
+def test_search_includes_author(logged_in):
+    _make_notes(logged_in)
+    assert logged_in.get("/search?q=milk").get_json()["results"][0]["author"] == "alice"

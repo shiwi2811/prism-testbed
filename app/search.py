@@ -20,12 +20,18 @@ def search():
     )
     pattern = f"%{query}%"
     rows = get_db().execute(
-        "SELECT id, title, body, tags FROM notes "
+        "SELECT id, user_id, title, body, tags FROM notes "
         "WHERE title LIKE ? OR body LIKE ? ORDER BY id DESC LIMIT ? OFFSET ?",
         (pattern, pattern, limit, offset),
     ).fetchall()
-    results = [
-        {"id": r["id"], "title": r["title"], "snippet": truncate(r["body"], 80), "tags": r["tags"]}
-        for r in rows
-    ]
+    results = []
+    for r in rows:
+        author = get_db().execute("SELECT username FROM users WHERE id = ?", (r["user_id"],)).fetchone()
+        results.append({
+            "id": r["id"],
+            "title": r["title"],
+            "snippet": truncate(r["body"], 80),
+            "tags": r["tags"],
+            "author": author["username"] if author else None,
+        })
     return jsonify(query=query, results=results)
