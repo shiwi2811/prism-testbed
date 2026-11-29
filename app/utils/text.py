@@ -18,10 +18,12 @@ def truncate(text, limit):
     return text[: max(limit - 1, 0)] + "…"
 
 
-def slugify(text):
-    """Lowercase, replace non-alphanumerics with dashes."""
-    slug = re.sub(r"[^a-z0-9]+", "-", (text or "").lower())
-    return slug.strip("-")
+def slugify(text, max_length=None):
+    """Lowercase, replace non-alphanumerics with dashes, optionally cap the length."""
+    slug = re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
+    if max_length is not None:
+        slug = slug[:max_length].rstrip("-")
+    return slug
 
 
 def normalize_tags(tags):
