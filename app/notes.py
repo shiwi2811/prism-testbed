@@ -15,7 +15,7 @@ def create():
     title = data.get("title", "").strip()
     body = data.get("body", "").strip()
     if not title or not body:
-        return jsonify(error="title and body are required"), 400
+        return jsonify(error="title and body are both required"), 400
     tags = ",".join(normalize_tags(data.get("tags", [])))
     db = get_db()
     cur = db.execute(
@@ -32,3 +32,20 @@ def show(note_id):
     if note is None:
         return jsonify(error="not found"), 404
     return jsonify(dict(note))
+
+
+@bp.post("/<int:note_id>/archive")
+@login_required
+def archive(note_id):
+    """Mark one of the current user's notes as archived."""
+    db = get_db()
+    note = db.execute(
+        "SELECT * FROM notes WHERE id = ? AND user_id = ?", (note_id, g.user["id"])
+    ).fetchone()
+    if note is None:
+        return jsonify(error="not found"), 404
+    tags = set(filter(None, note["tags"].split(",")))
+    tags.add("archived")
+    db.execute("UPDATE notes SET tags = ? WHERE id = ?", (",".join(sorted(tags)), note_id))
+    db.commit()
+    return jsonify(id=note_id, tags=sorted(tags))
